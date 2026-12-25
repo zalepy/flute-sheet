@@ -1,0 +1,11 @@
+# environments and third-party model code/weights
+venv/
+venv-ymt3/
+third_party/
+__pycache__/
+# recordings, intermediates and generated scores (copyrighted music: keep local)
+work/
+out/
+layout.json
+*.mp3
+*.wav
