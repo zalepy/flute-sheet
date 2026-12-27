@@ -1,8 +1,8 @@
 # flute-sheet
 
-Extracts a flute part from a flute + piano recording and engraves it as sheet music.
+Extracts the flute part and the piano accompaniment from a flute + piano recording and engraves them as sheet music.
 Tuned for one piece so far: "Sitno horo" (Pancho Vladigerov). The output is a draft: on that piece a strict
-check confirmed 63% of the written notes, and doubtful bars are marked `(?)` for checking by ear.
+check confirmed 63% of the written flute notes and 81% of the piano notes, and doubtful bars are marked `(?)` for checking by ear.
 
 Recordings and generated scores are not in this repository, because the music is under copyright.
 
@@ -15,6 +15,13 @@ venv/Scripts/python -m pip install torch torchaudio --index-url https://download
 venv/Scripts/python -m pip install librosa soundfile matplotlib verovio music21 pretty_midi mir_eval onnxruntime demucs resampy torchcrepe pymupdf einops rotary-embedding-torch soxr
 venv/Scripts/python -m pip install --no-deps basic-pitch
 venv/Scripts/python -m pip install https://github.com/CPJKU/beat_this/archive/main.zip
+```
+
+For the piano part (Transkun, weights included):
+
+```bash
+venv/Scripts/python -m pip install --no-deps transkun
+venv/Scripts/python -m pip install moduleconf pydub
 ```
 
 YourMT3+ needs older packages, so it gets its own environment that borrows PyTorch from the first:
@@ -45,11 +52,22 @@ bash build.sh                                                  # decode, lay out
 venv/Scripts/python check_audio.py                             # left = original, right = transcription
 ```
 
+### Piano part
+
+Run the steps above up to and including the `ymt3_run.py` loop, then:
+
+```bash
+venv/Scripts/python piano_model.py mix noflute piano   # Transkun on the mix, the mix minus flute, and the piano stem
+bash build_piano.sh                                    # classify notes, fit to beats, split hands, engrave, PDF
+venv/Scripts/python verify_piano.py                    # check against the recording; writes work/check_piano.wav
+```
+
 ## Files
 
 - `decode2.py` - votes on notes against the beat grid, choosing sixteenths or triplets per beat (`decode.py` has shared helpers)
 - `make_layout.py` - decisions for this piece: bars, theme, trills, rests, spelling, tempo marks
 - `engrave.py` - MusicXML, MIDI and pages; `verify.py` - checks every note against the recording
-- `trills.py`, `tempo.py`, `plot.py`, `probe.py`, `show.py` - inspection helpers
+- `piano_score.py` - the whole piano score step, including this piece's solo barlines (`BASS`, `solo`) and tempo marks
+- `pshow.py`, `trills.py`, `tempo.py`, `plot.py`, `probe.py`, `show.py` - inspection helpers
 
 For another piece, replace the decisions in `make_layout.py`, and `TWIN` and `beats()` in `decode2.py` / `decode.py`.
